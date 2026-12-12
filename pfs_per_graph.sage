@@ -1,5 +1,12 @@
 from sage.combinat.cartesian_product import CartesianProduct_iters
 
+"""
+Given a number from 0 to (n+1)^(n-1)-1, returns 
+the parking function corresponding to that number
+via a bijection (not yet published) between those
+two sets. This function is only used to generate 
+the full set of parking functions so far.
+"""
 def numtopf(num, n=False):
     if not n:
         k = 1
@@ -15,7 +22,11 @@ def numtopf(num, n=False):
         if 0 not in wipp and ispf:
             return pp
     return "ERROR"
-
+"""
+Given a parking preference in list form and a 
+friendship graph G, determines whether the parking 
+preference is a friendship parking function over G.
+"""
 def pf_is_friendly(pf, graph):
     n = len(pf)
     out = [0]*n
@@ -32,6 +43,11 @@ def pf_is_friendly(pf, graph):
             return False
     return True
 
+
+"""
+Given a friendship graph G and pickiness r, 
+returns all friendship parking functions over G.
+"""
 def all_pfs_for_graph(graph):
     n = graph.order()
     pfs = [numtopf(i,n) for i in range((n+1)^(n-1))]
@@ -42,6 +58,11 @@ def all_pfs_for_graph(graph):
             graph_pfs.append(pf)
     return graph_pfs
 
+"""
+Given a parking function, determines all the path
+graphs on n vertices which can be a friendship
+graph for the parking function.
+"""
 def all_paths_for_pf(pf):
     n = len(pf)
     labelings = list(Permutations(n))
@@ -52,6 +73,9 @@ def all_paths_for_pf(pf):
             paths.append(label)
     return paths
 
+"""
+Returns the outcome of a standard parking function.
+"""
 def outcome(pf):
     n = len(pf)
     outcome = [0]*n
@@ -62,6 +86,11 @@ def outcome(pf):
                 break
     return outcome
 
+
+"""
+Returns the outcome of a friendship parking function
+over the frienship graph G.
+"""
 def friendship_outcome(pf, graph):
     n = len(pf)
     out = [0]*n
@@ -81,6 +110,7 @@ def friendship_outcome(pf, graph):
 # This should produce outcomes over ALL GRAPHS, so you should NOT generate the graphs!
 # Test on pf = (1,1,1,...,1) - should get "involutions" (see Aditya's proof)
 # This will encode some (general?) rule about outcomes
+# UNFINISHED!!!!!!!!!!!!!
 def all_friendship_outcomes(pf):
     n = len(pf)
     perms = Permutations(n)
@@ -91,11 +121,20 @@ def all_friendship_outcomes(pf):
             cands.append(list(p))
     return cands
 
+"""
+Given a parking function, determines the displacement
+of each car, i.e. how far it ended up parking from its
+preferred spot.
+"""
 def displacement(pf):
     out = outcome(pf)
     tagged = sorted(list(zip(out, list(range(len(pf))))))
     return [tagged[i][1]+1 - pf[i] for i in range(len(pf))]
 
+"""
+Given a permutation, determines all standard parking 
+functions whose outcome is that permutation.
+"""
 def preimage(perm):
     n = len(perm)
     options = [[] for i in range(n)]
@@ -108,6 +147,10 @@ def preimage(perm):
     prefs = list(cartesian_product(options))
     return prefs
 
+"""
+Given a permutation, determines all friendhsip parking 
+functions whose outcome is that permutation.
+"""
 def friendship_preimage(perm, graph):
     n = len(perm)
     options = [[] for i in range(n)]
