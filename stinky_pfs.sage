@@ -52,13 +52,42 @@ def all_stinky_outcomes(n, r):
             stinky_outs.append(out)
     return stinky_outs
 
-# table = []
-# for r in range(1, 7):
-#     row = []
-#     for n in range(3, 11):
-#         count = len(all_stinky_outcomes(n,r))
-#         print(n, r, count)
-#         row.append(str(count))
-#     table.append(' & '.join(row))
-# print(' \\\\ \n'.join(table))
-print(all_stinky_outcomes(5,2))
+def minimal_rtraceable_graph(n, r):
+
+### NOT DONE, REMAKE FOR STINKY FROM FRIENDLY
+def pf_is_stinky(pf, graph):
+    n = len(pf)
+    out = [0]*n
+    for i in range(n):
+        fail = True
+        for j in range(pf[i]-1, n):
+            left = max(0, j-1)
+            right = min(j+1, n-1)
+            if out[j] == 0 and (out[left] == 0 or out[left] in graph[i+1]) and (out[right] == 0 or out[right] in graph[i+1]):
+                out[j] = i+1
+                fail = False
+                break
+        if fail: 
+            return False
+    return True
+
+def all_stinky_pfs_for_graph(graph):
+    n = graph.order()
+    pfs = [numtopf(i,n) for i in range((n+1)^(n-1))]
+    graph_pfs = []
+
+    for pf in pfs:
+        if pf_is_stinky(pf, graph):
+            graph_pfs.append(pf)
+    return graph_pfs
+
+table = []
+for r in range(1, 9):
+    row = []
+    for n in range(1, 13):
+        count = len(all_stinky_outcomes(n,r))
+        print(n, r, count)
+        row.append(str(count))
+    table.append(' & '.join(row))
+print(' \\\\ \n'.join(table))
+#print(all_stinky_outcomes(5,2))

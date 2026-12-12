@@ -78,11 +78,18 @@ def friendship_outcome(pf, graph):
                 break
     return out
 
+# This should produce outcomes over ALL GRAPHS, so you should NOT generate the graphs!
+# Test on pf = (1,1,1,...,1) - should get "involutions" (see Aditya's proof)
+# This will encode some (general?) rule about outcomes
 def all_friendship_outcomes(pf):
-    pass
-    # This should produce outcomes over ALL GRAPHS, so you should NOT generate the graphs!
-    # Test on pf = (1,1,1,...,1) - should get "involutions" (see Aditya's proof)
-    # This will incode some (general?) rule about outcomes
+    n = len(pf)
+    perms = Permutations(n)
+    cands = []
+    for p in perms:
+        indices = sorted(list(zip(list(p), list(range(n)))))
+        if all([pf[i] <= indices[i][1]+1 for i in range(n)]):
+            cands.append(list(p))
+    return cands
 
 def displacement(pf):
     out = outcome(pf)
@@ -117,17 +124,7 @@ def friendship_preimage(perm, graph):
     prefs = list(cartesian_product(options))
     return prefs
 
-# n = 4
-# labels = list(Permutations(n))
-# paths = {lbl : Graph([(lbl[i], lbl[i+1]) for i in range(n-1)]) for lbl in labels}
-# counts = dict()
-# for lbl in labels:
-#     pfs = all_pfs_for_graph(paths[lbl])
-#     if not tuple(reversed(lbl)) in counts.keys():
-#         counts[tuple(lbl)] = pfs
-
-# for lbl in counts.keys():
-#     print("--".join([str(v) for v in lbl]), "->", counts[lbl])
-#     print()
-
-print(friendship_outcome([1,1,1,1], Graph([(1,3), (3,2), (2,4)])))
+candidates = all_friendship_outcomes([3,1,4,4,1])
+#print(len(candidates))
+print(*candidates, sep="\n")
+#print(friendship_outcome([1,1,1,1], Graph([(1,3), (3,2), (2,4)])))
