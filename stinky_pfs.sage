@@ -90,7 +90,13 @@ minimal r-traceable graph. The default behaviour
 is a random trace. 
 """
 def minimal_rtraceable_graph(n, r, trace=False):
-    pass
+    import random
+    if not trace:
+        trace = random.shuffle([i+1 for i in range(n)])
+    edges = []
+    for i in range(n-r):
+        edges = edges + list(Combinations(trace[i:i+r+1], 2, as_tuples=True))
+    return Graph(edges)
 
 """
 Given a parking preference in list form, 
@@ -127,9 +133,13 @@ def all_stinky_pfs_for_graph(graph, r):
     pfs = [numtopf(i,n) for i in range((n+1)^(n-1))]
     graph_pfs = []
 
+    counter = 0         # TEMPORARY
     for pf in pfs:
-        if pf_is_stinky(pf, graph):
+        if pf_is_stinky(pf, graph, r):
             graph_pfs.append(pf)
+        counter += 1         # TEMPORARY
+        if counter % 1000 == 0:         # TEMPORARY
+            print(counter, '/', (n+1)^(n-1))         # TEMPORARY
     return graph_pfs
 
 # table = []
@@ -142,6 +152,10 @@ def all_stinky_pfs_for_graph(graph, r):
 #     table.append(' & '.join(row))
 # print(' \\\\ \n'.join(table))
 
-pf = [1,2,1,2,1]
-graph = Graph([(1,4), (4,2), (2,5), (5,3), (3,1), (1,5), (5,4)])
-print(pf_is_stinky(pf, graph, 2))
+# pf = [1,2,1,2,1]
+# graph = Graph([(1,4), (4,2), (2,5), (5,3), (3,1), (1,5), (5,4)])
+# print(pf_is_stinky(pf, graph, 2))
+graph = minimal_rtraceable_graph(7,2,trace=[3,7,1,4,5,6,2])
+ppfs = all_stinky_pfs_for_graph(graph, 2)
+print(*ppfs, sep="\n")
+print(len(ppfs))
